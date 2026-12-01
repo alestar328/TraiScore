@@ -21,19 +21,22 @@ class RoutineRepository(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth
 ) {
+    // Reutilizados: las gráficas deserializan todo el historial en cada carga
+    private val sectionsGson = Gson()
+    private val sectionsType =
+        object : com.google.gson.reflect.TypeToken<List<RoutineSection>>() {}.type
+
     private val _routineHistoryUpdated = MutableSharedFlow<Unit>(replay = 0)
     val routineHistoryUpdated = _routineHistoryUpdated.asSharedFlow()
 
 
     suspend fun getWorkoutEntriesFromRoutineHistory(
         userId: String,
-        exerciseName: String
+        exerciseName: String,
+        since: Long
     ): List<WorkoutEntry> {
 
-        // Año actual (ej: "2026")
-        val year = Calendar.getInstance().get(Calendar.YEAR).toString()
-
-        val history = routineDao.getRoutinesByYear(userId, "$year%")
+        val history = routineDao.getRoutinesSince(userId, since)
         if (history.isEmpty()) return emptyList()
 
         val result = mutableListOf<WorkoutEntry>()
@@ -47,7 +50,7 @@ class RoutineRepository(
 
                     if (!ex.name.equals(exerciseName, ignoreCase = true)) return@forEach
 
-                    val weight = ex.weight.toFloatOrNull() ?: return@forEach
+                    val weight = ex.weight.replace(',', '.').toFloatOrNull() ?: return@forEach
                     val reps = ex.reps.toIntOrNull() ?: return@forEach
 
                     result.add(
@@ -465,9 +468,7 @@ class RoutineRepository(
      */
     fun deserializeSections(sectionsJson: String): List<RoutineSection> {
         return try {
-            val gson = Gson()
-            val type = object : com.google.gson.reflect.TypeToken<List<RoutineSection>>() {}.type
-            gson.fromJson(sectionsJson, type)
+            sectionsGson.fromJson(sectionsJson, sectionsType)
         } catch (e: Exception) {
             emptyList()
         }

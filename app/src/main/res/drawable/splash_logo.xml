@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo del splash nativo. El sistema dibuja el icono en un cuadrado y recorta
+     un círculo de 2/3: los márgenes mantienen la proporción de tslogo (245x176)
+     y lo dejan entero dentro del círculo. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/tslogo"
+    android:insetLeft="27%"
+    android:insetTop="33.5%"
+    android:insetRight="27%"
+    android:insetBottom="33.5%" />

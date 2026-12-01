@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">Fullbody</string>
     <string name="new_session_confirm">Confirm creation</string>
     <string name="new_session_cancel">Cancel</string>
+    <string name="new_session_choose_image">Choose an image</string>
+    <string name="new_session_default_image">Dumbbell (default)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">Exercises</string>

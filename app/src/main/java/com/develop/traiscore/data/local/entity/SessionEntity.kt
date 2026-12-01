@@ -15,6 +15,7 @@ data class SessionEntity(
     val isActive: Boolean = false,
     val isFinished: Boolean = false,
     val endedAt: Date? = null,
+    val imageCategory: String? = null, // Nombre de DefaultCategoryExer; null = icono de pesa
 
     // Campos para sincronización
     val isSynced: Boolean = false,

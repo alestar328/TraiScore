@@ -34,14 +34,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.develop.traiscore.R
-import com.develop.traiscore.data.firebaseData.calculateTodayDataAndNavigate
 import com.develop.traiscore.data.local.entity.ExerciseEntity
 import com.develop.traiscore.data.local.entity.WorkoutEntry
 import com.develop.traiscore.data.local.entity.WorkoutWithExercise
@@ -51,7 +48,6 @@ import com.develop.traiscore.presentation.components.general.DeleteConfirmationD
 import com.develop.traiscore.presentation.components.general.NewSessionUX
 import com.develop.traiscore.presentation.theme.tsColors
 import com.develop.traiscore.presentation.viewmodels.NewSessionViewModel
-import com.develop.traiscore.presentation.viewmodels.StatScreenViewModel
 import com.develop.traiscore.presentation.viewmodels.WorkoutEntryViewModel
 import java.util.Date
 import com.develop.traiscore.presentation.viewmodels.ViewMode
@@ -61,10 +57,9 @@ import com.develop.traiscore.presentation.viewmodels.ViewModeSelector
 @Composable
 fun ExercisesScreen(
     viewModel: WorkoutEntryViewModel = hiltViewModel(),
-    statViewModel: StatScreenViewModel = hiltViewModel(), // ✅ AGREGAR esta línea
-    navController: NavController,
     onConfigureTopBar: (left: @Composable () -> Unit, right: @Composable () -> Unit) -> Unit = { _, _ -> },
-    onConfigureFAB: (fab: (@Composable () -> Unit)?) -> Unit = {}
+    onConfigureFAB: (fab: (@Composable () -> Unit)?) -> Unit = {},
+    onOpenChrono: () -> Unit = {}
 ) {
     val entries = viewModel.entries.collectAsState().value
     val showBottomSheet = remember { mutableStateOf(false) }
@@ -72,14 +67,11 @@ fun ExercisesScreen(
     val groupedEntries = viewModel.groupedByDate.collectAsState().value
     val showSearchBar = remember { mutableStateOf(false) }
     val selectedSearch = remember { mutableStateOf("") }
-    val context = LocalContext.current
 
     // Estados para el nuevo sistema de vistas
     val showViewModeSelector = remember { mutableStateOf(false) }
     val currentViewMode = remember { mutableStateOf(ViewMode.TODAY) }
     val selectedMonth = remember { mutableStateOf<MonthYear?>(null) } // ✅ CAMBIO
-    val circularData by statViewModel.circularData.collectAsState()
-    val (oneRepMax, maxReps, _) = circularData
     val filteredGrouped = if (selectedSearch.value.isNotBlank()) {
         viewModel.groupWorkoutsByDateFiltered(selectedSearch.value)
     } else {
@@ -120,22 +112,17 @@ fun ExercisesScreen(
         onConfigureTopBar(
             // leftIcon
             {
-                IconButton(
-                    onClick = {
-                        calculateTodayDataAndNavigate(
-                            context = context,
-                            navController = navController,
-                            viewModel = statViewModel,
-                            oneRepMax = oneRepMax,
-                            maxReps = maxReps
-                        )
-                    }
+                FloatingActionButton(
+                    onClick = onOpenChrono,
+                    modifier = Modifier.size(30.dp),
+                    containerColor = MaterialTheme.tsColors.ledCyan,
+                    contentColor = Color.White,
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_camara),
-                        contentDescription = "Compartir sesión",
-                        tint = MaterialTheme.tsColors.ledCyan,
-                        modifier = Modifier.size(30.dp)
+                        painter = painterResource(id = R.drawable.timer_icon),
+                        contentDescription = "Temporizador",
+                        tint = Color.Black
                     )
                 }
             },

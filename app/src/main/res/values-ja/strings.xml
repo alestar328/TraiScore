@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">フルボディ</string>
     <string name="new_session_confirm">作成を確認</string>
     <string name="new_session_cancel">キャンセル</string>
+    <string name="new_session_choose_image">画像を選択</string>
+    <string name="new_session_default_image">ダンベル（デフォルト）</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">エクササイズ</string>

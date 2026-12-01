@@ -37,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.firebase.auth.FirebaseAuth
 import androidx.navigation.NavHostController
 import com.develop.traiscore.core.UserRole
+import com.develop.traiscore.data.firebaseData.calculateTodayDataAndNavigate
 import com.develop.traiscore.presentation.components.ChronoScreen
 import com.develop.traiscore.presentation.components.NavItem
 import com.develop.traiscore.presentation.components.TraiScoreTopBar
@@ -61,6 +62,7 @@ import com.develop.traiscore.presentation.viewmodels.ExercisesScreenViewModel
 import com.develop.traiscore.presentation.viewmodels.RoutineViewModel
 import com.develop.traiscore.presentation.viewmodels.AddExerciseViewModel
 import com.develop.traiscore.presentation.viewmodels.NewSessionViewModel
+import com.develop.traiscore.presentation.viewmodels.StatScreenViewModel
 import com.develop.traiscore.presentation.viewmodels.WorkoutEntryViewModel
 import kotlinx.coroutines.launch
 
@@ -492,6 +494,18 @@ private fun AthleteContent(
     onOpenChrono: () -> Unit,
     onLogout: () -> Unit = {}
 ) {
+    val statViewModel: StatScreenViewModel = hiltViewModel()
+    val context = LocalContext.current
+    val onOpenCamera: () -> Unit = {
+        val (oneRepMax, maxReps, _) = statViewModel.circularData.value
+        calculateTodayDataAndNavigate(
+            context = context,
+            navController = navController,
+            viewModel = statViewModel,
+            oneRepMax = oneRepMax,
+            maxReps = maxReps
+        )
+    }
 
     AnimatedContent(
         targetState = selectedIndex,
@@ -510,9 +524,9 @@ private fun AthleteContent(
     ) { currentIndex ->
     when (currentIndex) {
         0 -> ExercisesScreen(
-            navController = navController,
             onConfigureTopBar = { left, right -> onConfigureTopBar(left, right, null) },
-            onConfigureFAB = onConfigureFAB
+            onConfigureFAB = onConfigureFAB,
+            onOpenChrono = onOpenChrono
         )
         1 -> StatScreen(
             navController = navController,
@@ -546,7 +560,8 @@ private fun AthleteContent(
                         clientName = null,
                         onConfigureTopBar = { left, right -> onConfigureTopBar(left, right, null) },
                         onConfigureFAB = onConfigureFAB,
-                        onOpenChrono = onOpenChrono
+                        onOpenChrono = onOpenChrono,
+                        onOpenCamera = onOpenCamera
                     )
                 is ScreenState.FIREBASE_ROUTINE_SCREEN -> {
                     RoutineScreen(
@@ -578,7 +593,8 @@ private fun AthleteContent(
                         clientName = null,
                         onConfigureTopBar = { left, right -> onConfigureTopBar(left, right, null) },
                         onConfigureFAB = onConfigureFAB,
-                        onOpenChrono = onOpenChrono
+                        onOpenChrono = onOpenChrono,
+                        onOpenCamera = onOpenCamera
                     )
                 }
             }

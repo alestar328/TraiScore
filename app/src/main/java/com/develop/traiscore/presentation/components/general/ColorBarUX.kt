@@ -24,50 +24,43 @@ fun ColorBarUX(
     selectedColor: Color = MaterialTheme.tsColors.ledCyan,
     onColorSelected: (Color) -> Unit = {}
 ){
+    // Tonos muy separados entre sí y todos legibles con texto negro encima
+    // (la cabecera de la sesión activa usa este color de fondo)
     val colors = listOf(
-        MaterialTheme.tsColors.ledCyan,      // Tu color existente
-        Color(0xFFFFB3BA),  // Rosa pastel
-        Color(0xFFFFDFBA),  // Durazno pastel
-        Color(0xFFFFFFBA),  // Amarillo pastel
-        Color(0xFFBAFFC9),  // Verde pastel
-        Color(0xFFBAE1FF),  // Azul pastel
-        Color(0xFFE0BAFF)   // Lavanda pastel
+        MaterialTheme.tsColors.ledCyan,
+        Color(0xFF2E9BFF),  // Azul
+        Color(0xFF5C6BFF),  // Índigo
+        Color(0xFFB645FF),  // Morado
+        Color(0xFFFF2BB5),  // Magenta
+        Color(0xFFFFB3C7),  // Rosa claro
+        Color(0xFFFF3B30),  // Rojo
+        Color(0xFFFF9100),  // Naranja
+        Color(0xFFFFEA00),  // Amarillo
+        Color(0xFF8EE000),  // Lima
+        Color(0xFF00A84F),  // Verde
+        Color(0xFF00897B),  // Verde azulado
+        Color(0xFFA9714B),  // Marrón
+        Color(0xFFFFFFFF)   // Blanco
     )
-    val firstRow = colors.take(4)
-    val secondRow = colors.drop(4)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),  // Espacio entre filas
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Primera fila
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            firstRow.forEach { color ->
-                ColorCircle(
-                    color = color,
-                    isSelected = color == selectedColor,
-                    onClick = { onColorSelected(color) }
-                )
-            }
-        }
-
-        // Segunda fila
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            secondRow.forEach { color ->
-                ColorCircle(
-                    color = color,
-                    isSelected = color == selectedColor,
-                    onClick = { onColorSelected(color) }
-                )
+        colors.chunked(5).forEach { rowColors ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                rowColors.forEach { color ->
+                    ColorCircle(
+                        color = color,
+                        isSelected = color == selectedColor,
+                        onClick = { onColorSelected(color) }
+                    )
+                }
             }
         }
     }
@@ -82,15 +75,18 @@ private fun ColorCircle(
     Box(
         modifier = Modifier
             .size(40.dp)
-            .clickable { onClick() }
             .clip(CircleShape)
+            .clickable { onClick() }
             .background(color)
             .border(
-                width = if (isSelected) 3.dp else 0.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                width = if (isSelected) 3.dp else 1.dp,
+                // El borde fino evita que el blanco se pierda en el tema claro
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                },
                 shape = CircleShape
             )
-            .clip(CircleShape) // Move clip after border
-            .background(color)
     )
 }

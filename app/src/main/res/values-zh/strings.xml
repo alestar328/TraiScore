@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">全身</string>
     <string name="new_session_confirm">確認建立</string>
     <string name="new_session_cancel">取消</string>
+    <string name="new_session_choose_image">選擇圖片</string>
+    <string name="new_session_default_image">啞鈴（預設）</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">動作</string>

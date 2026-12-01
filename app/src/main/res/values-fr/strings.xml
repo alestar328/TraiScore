@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">Fullbody</string>
     <string name="new_session_confirm">Confirmer la création</string>
     <string name="new_session_cancel">Annuler</string>
+    <string name="new_session_choose_image">Choisis une image</string>
+    <string name="new_session_default_image">Haltère (par défaut)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">Exercices</string>

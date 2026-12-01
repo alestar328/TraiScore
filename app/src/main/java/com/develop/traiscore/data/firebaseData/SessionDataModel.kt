@@ -10,7 +10,8 @@ data class SessionDocument(
     val updatedAt: Date = Date(),
     val isActive: Boolean = false,       // Solo una sesión puede estar activa por usuario
     val userId: String = "",             // ID del usuario propietario
-    val workoutCount: Int = 0            // Contador de ejercicios en la sesión
+    val workoutCount: Int = 0,           // Contador de ejercicios en la sesión
+    val imageCategory: String? = null    // Nombre de DefaultCategoryExer (imagen elegida)
 )
 
 /**
@@ -19,7 +20,8 @@ data class SessionDocument(
 data class CreateSessionRequest(
     val name: String,
     val color: String,
-    val userId: String
+    val userId: String,
+    val imageCategory: String? = null
 )
 
 /**

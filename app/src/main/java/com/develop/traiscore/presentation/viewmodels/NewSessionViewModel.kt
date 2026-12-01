@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.develop.traiscore.core.DefaultCategoryExer
 import com.develop.traiscore.data.firebaseData.CreateSessionRequest
 import com.develop.traiscore.data.repository.SessionRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -20,7 +21,8 @@ data class ActiveSession(
     val name: String = "",
     val color: Color = Color.Cyan,
     val createdAt: Long = System.currentTimeMillis(),
-    val isActive: Boolean = true
+    val isActive: Boolean = true,
+    val image: DefaultCategoryExer? = null
 )
 
 @HiltViewModel
@@ -83,7 +85,7 @@ class NewSessionViewModel @Inject constructor(
 
 
 
-    fun createInactiveSession(name: String, color: Color) {
+    fun createInactiveSession(name: String, color: Color, image: DefaultCategoryExer? = null) {
         viewModelScope.launch {
             try {
                 _isLoading.value = true
@@ -92,7 +94,8 @@ class NewSessionViewModel @Inject constructor(
                 val createRequest = CreateSessionRequest(
                     name = name.trim(),
                     color = colorToHex(color),
-                    userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+                    userId = FirebaseAuth.getInstance().currentUser?.uid ?: "",
+                    imageCategory = image?.name
                 )
 
                 val response = sessionRepository.createInactiveSession(createRequest)
@@ -126,7 +129,8 @@ class NewSessionViewModel @Inject constructor(
                         name = session.name,
                         color = hexToColor(session.color),
                         createdAt = session.createdAt.time,
-                        isActive = true
+                        isActive = true,
+                        image = DefaultCategoryExer.fromName(session.imageCategory)
                     )
                     _hasActiveSession.value = true
 
@@ -224,7 +228,8 @@ class NewSessionViewModel @Inject constructor(
                         name = session.name,
                         color = hexToColor(session.color),
                         createdAt = session.createdAt.time,
-                        isActive = session.isActive
+                        isActive = session.isActive,
+                        image = DefaultCategoryExer.fromName(session.imageCategory)
                     )
                     _hasActiveSession.value = true
                     println("✅ Sesión activa encontrada: ${session.name}")

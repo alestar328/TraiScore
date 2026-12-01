@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.develop.traiscore.R
+import com.develop.traiscore.core.DefaultCategoryExer
 import com.develop.traiscore.presentation.theme.tsColors
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +50,7 @@ fun NewSessionUX(
     val defaultColor = MaterialTheme.tsColors.ledCyan
     var sessionName by remember { mutableStateOf("")}
     var colorSeleccionado by remember { mutableStateOf(defaultColor) }
+    var selectedImage by remember { mutableStateOf<DefaultCategoryExer?>(null) }
 
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -64,7 +70,9 @@ fun NewSessionUX(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -92,6 +100,16 @@ fun NewSessionUX(
                         println("Color seleccionado: $nuevoColor")
                     }
                 )
+                Text(
+                    text = stringResource(id = R.string.new_session_choose_image),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                SessionImagePicker(
+                    selectedImage = selectedImage,
+                    onImageSelected = { if (!isLoading) selectedImage = it }
+                )
+                // Vista previa: color + imagen
                 Box(
                     modifier = Modifier
                         .size(100.dp)
@@ -99,12 +117,24 @@ fun NewSessionUX(
                         .background(colorSeleccionado),
                     contentAlignment = Alignment.Center  // ⭐ CENTRAR EL CONTENIDO
                 ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.pesa_icon),
-                        contentDescription = "Icono de pesa",
-                        modifier = Modifier.size(48.dp),  // Tamaño del icono
-                        tint = Color.Black  // ⭐ SIEMPRE CYAN
-                    )
+                    val previewImage = selectedImage
+                    if (previewImage != null) {
+                        SessionImage(
+                            image = previewImage,
+                            contentDescription = stringResource(id = previewImage.titleCat),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(id = R.drawable.pesa_icon),
+                            contentDescription = "Icono de pesa",
+                            modifier = Modifier.size(48.dp),  // Tamaño del icono
+                            tint = Color.Black
+                        )
+                    }
                 }
             }
         },
@@ -114,7 +144,8 @@ fun NewSessionUX(
                     if (sessionName.isNotBlank() && !isLoading) {
                         viewModel.createInactiveSession( // CAMBIO: usar createInactiveSession
                             name = sessionName.trim(),
-                            color = colorSeleccionado
+                            color = colorSeleccionado,
+                            image = selectedImage
                         )
                         onSessionCreated()
                         onDismiss()

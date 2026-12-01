@@ -24,7 +24,7 @@ class DatabaseModule {
             AppDatabase::class.java,
             "trai_score_database"
         )
-            .addMigrations(AppDatabase.MIGRATION_7_8)  // ← AGREGAR MIGRACIÓN
+            .addMigrations(AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9)  // ← AGREGAR MIGRACIÓN
             .fallbackToDestructiveMigration()
             .build()
     }

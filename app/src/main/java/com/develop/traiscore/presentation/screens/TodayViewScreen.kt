@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -26,11 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.develop.traiscore.R
+import com.develop.traiscore.core.DefaultCategoryExer
 import com.develop.traiscore.data.local.entity.WorkoutEntry
 import com.develop.traiscore.presentation.components.QuickStats
 import com.develop.traiscore.presentation.components.SessionCard
 import com.develop.traiscore.presentation.components.SessionWorkoutCard
 import com.develop.traiscore.presentation.components.general.NewSessionUX
+import com.develop.traiscore.presentation.components.general.SessionImage
 import com.develop.traiscore.presentation.theme.tsColors
 import com.develop.traiscore.presentation.viewmodels.NewSessionViewModel
 import com.develop.traiscore.presentation.viewmodels.WorkoutEntryViewModel
@@ -261,6 +264,7 @@ fun TodayViewScreen(
                     SessionCard(
                         title = sessionName,
                         accent = hexToColor(sessionColor),
+                        image = DefaultCategoryExer.fromName(session["imageCategory"] as? String),
                         sessionId = sessionId,
                         onClick = {
                             if (!isOffline.value || true) { // Permitir activar incluso offline
@@ -369,12 +373,22 @@ private fun TodayHeaderSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.pesa_icon),
-                    contentDescription = stringResource(id = R.string.today_session_active),
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
+                if (activeSession.image != null) {
+                    SessionImage(
+                        image = activeSession.image,
+                        contentDescription = stringResource(id = R.string.today_session_active),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(id = R.drawable.pesa_icon),
+                        contentDescription = stringResource(id = R.string.today_session_active),
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -399,7 +413,7 @@ private fun TodayHeaderSection(
                     Icon(
                         imageVector = Icons.Default.Clear,
                         contentDescription = stringResource(id = R.string.today_close_session),
-                        tint = Color.Red.copy(alpha = 0.7f),
+                        tint = Color.Black,
                         modifier = Modifier.size(24.dp)
                     )
                 }

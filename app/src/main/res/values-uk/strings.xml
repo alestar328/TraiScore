@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">Фулбоді</string>
     <string name="new_session_confirm">Підтвердити створення</string>
     <string name="new_session_cancel">Скасувати</string>
+    <string name="new_session_choose_image">Вибери зображення</string>
+    <string name="new_session_default_image">Гантель (за замовчуванням)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">Вправи</string>

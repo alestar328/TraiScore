@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Row
@@ -38,6 +39,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.develop.traiscore.R
+import com.develop.traiscore.core.DefaultCategoryExer
+import com.develop.traiscore.presentation.components.general.SessionImage
 import kotlinx.coroutines.launch
 
 @Composable
@@ -46,6 +49,7 @@ fun SessionCard(
     modifier: Modifier = Modifier,
     sessionId: String = "",
     accent: Color = Color(0xFF355E58),
+    image: DefaultCategoryExer? = null,
     onClick: () -> Unit = {},
     onDelete: (String) -> Unit = {}
 ) {
@@ -113,12 +117,24 @@ fun SessionCard(
                         .background(iconCircle),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.pesa_icon),
-                        contentDescription = "Icono sesión",
-                        modifier = Modifier.size(24.dp),
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(accent)
-                    )
+                    if (image != null) {
+                        SessionImage(
+                            image = image,
+                            contentDescription = stringResource(id = image.titleCat),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .border(3.dp, accent, CircleShape)
+                                .padding(3.dp)
+                                .clip(CircleShape)
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(id = R.drawable.pesa_icon),
+                            contentDescription = "Icono sesión",
+                            modifier = Modifier.size(24.dp),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(accent)
+                        )
+                    }
                 }
 
                 Spacer(Modifier.width(14.dp))

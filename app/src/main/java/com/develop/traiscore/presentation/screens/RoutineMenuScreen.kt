@@ -35,6 +35,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,7 +77,8 @@ fun RoutineMenuScreen(
     clientName: String? = null,
     onConfigureTopBar: (left: @Composable () -> Unit, right: @Composable () -> Unit) -> Unit = { _, _ -> },
     onConfigureFAB: (fab: (@Composable () -> Unit)?) -> Unit = {},
-    onOpenChrono: () -> Unit = {}   // ✅ DEFAULT (CLAVE)
+    onOpenChrono: () -> Unit = {},   // ✅ DEFAULT (CLAVE)
+    onOpenCamera: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showEmptyDialog by remember { mutableStateOf(false) }
@@ -212,6 +214,14 @@ fun RoutineMenuScreen(
             else -> {
                 onConfigureTopBar(
                     {
+                        IconButton(onClick = onOpenCamera) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_camara),
+                                contentDescription = "Compartir sesión",
+                                tint = MaterialTheme.tsColors.ledCyan,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
                      /*   FloatingActionButton(
                          /*   onClick = { filePickerLauncher.launch("*/*") },
                             modifier = Modifier.size(30.dp),

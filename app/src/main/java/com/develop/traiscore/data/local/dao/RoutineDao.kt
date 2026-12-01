@@ -89,6 +89,15 @@ interface RoutineDao {
 """)
     suspend fun getRoutinesByYear(userId: String, yearPattern: String): List<RoutineHistoryEntity>
 
+    // Obtener el historial desde una fecha (para las gráficas; puede abarcar varios años)
+    @Query("""
+    SELECT * FROM routine_history
+    WHERE userId = :userId
+    AND savedTimestamp >= :since
+    ORDER BY savedTimestamp ASC
+""")
+    suspend fun getRoutinesSince(userId: String, since: Long): List<RoutineHistoryEntity>
+
     // Borrar historial de una rutina específica
     @Query("DELETE FROM routine_history WHERE routineLocalId = :routineId")
     suspend fun deleteRoutineHistory(routineId: Int)

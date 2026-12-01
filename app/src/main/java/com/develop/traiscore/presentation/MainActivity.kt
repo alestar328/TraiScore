@@ -65,7 +65,7 @@ import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 import com.develop.traiscore.presentation.screens.LoginScreenRoute
 import com.develop.traiscore.presentation.screens.MedicalHistoryScreenUI
-import com.develop.traiscore.presentation.splashScreen.SplashScreen
+import com.develop.traiscore.presentation.splashScreen.SplashViewModel
 import com.develop.traiscore.presentation.screens.MyHealthWithIAScreen
 import com.develop.traiscore.presentation.screens.PhotoPreviewTempScreen
 import com.develop.traiscore.presentation.screens.RoutineMenuScreen
@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
 
     lateinit var googleSignInClient: GoogleSignInClient
     private val importViewModel: ImportRoutineViewModel by viewModels()
+    private val splashViewModel: SplashViewModel by viewModels()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,6 +106,9 @@ class MainActivity : ComponentActivity() {
 
         FirebaseApp.initializeApp(this)
 
+        // El splash nativo se mantiene mientras se precargan los datos
+        splashScreen.setKeepOnScreenCondition { !splashViewModel.isDataReady.value }
+
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(getString(R.string.default_web_client_id))
             .requestEmail()
@@ -117,6 +121,7 @@ class MainActivity : ComponentActivity() {
 
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val isDarkTheme by themeViewModel.isDarkTheme.collectAsState()
+            val isDataReady by splashViewModel.isDataReady.collectAsState()
 
             //Insertamos la propiedad aqui
             TraiScoreTheme(
@@ -129,7 +134,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation(navController)
+                    if (isDataReady) {
+                        AppNavigation(navController)
+                    }
                 }
             }
         }
@@ -334,7 +341,7 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation(navController: NavHostController) {
     val auth = FirebaseAuth.getInstance()
     val startRoute = if (auth.currentUser != null) {
-        NavigationRoutes.Splash.route
+        NavigationRoutes.Main.route
     } else {
         NavigationRoutes.Login.route
     }
@@ -344,16 +351,6 @@ fun AppNavigation(navController: NavHostController) {
         navController = navController,
         startDestination = startRoute
     ) {
-        composable(NavigationRoutes.Splash.route) {
-            SplashScreen(
-                onNavigate = {
-                    navController.navigate(NavigationRoutes.Main.route) {
-                        popUpTo(NavigationRoutes.Splash.route) { inclusive = true }
-                    }
-                }
-            )
-        }
-
         composable(NavigationRoutes.Pricing.route) {
          /*   PricingScreenUI(
                 onProIconClick = {

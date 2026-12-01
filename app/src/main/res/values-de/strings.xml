@@ -138,6 +138,8 @@
     <string name="new_session_placeholder">Ganzkörper</string>
     <string name="new_session_confirm">Erstellung bestätigen</string>
     <string name="new_session_cancel">Abbrechen</string>
+    <string name="new_session_choose_image">Wähle ein Bild</string>
+    <string name="new_session_default_image">Hantel (Standard)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">Übungen</string>

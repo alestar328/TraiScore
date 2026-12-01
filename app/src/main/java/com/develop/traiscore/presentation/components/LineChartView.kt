@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import com.develop.traiscore.presentation.theme.TraiScoreTheme
+import kotlin.math.roundToInt
+
 data class ProcessedDataPoint(
     val originalIndex: Int,
     val label: String,
@@ -66,6 +68,8 @@ fun LineChartView(
         )
         return
     }
+
+    val labelPaint = remember { android.graphics.Paint().apply { isAntiAlias = true } }
 
     Box(
         modifier
@@ -144,23 +148,41 @@ fun LineChartView(
                 strokeWidth = 1.dp.toPx()
             )
 
-            // Etiquetas usando datos procesados
+            val canvas = drawContext.canvas.nativeCanvas
+            labelPaint.color = axisColor.toArgb()
+            labelPaint.textSize = 10.sp.toPx()
+
+            // Valores: se omiten los que se solaparían con el anterior
+            labelPaint.textAlign = android.graphics.Paint.Align.CENTER
+            val labelGap = 4.dp.toPx()
+            var lastLabelEnd = Float.NEGATIVE_INFINITY
             coords.forEachIndexed { i, (x, _) ->
-                drawContext.canvas.nativeCanvas.drawText(
-                    processedData[i].value.toInt().toString(),
-                    x,
-                    yAxis + 14.dp.toPx(),
-                    android.graphics.Paint().apply {
-                        color = axisColor.toArgb()
-                        textSize = 10.sp.toPx()
-                        textAlign = android.graphics.Paint.Align.CENTER
-                        isAntiAlias = true
-                    }
-                )
+                val text = formatChartValue(processedData[i].value)
+                val halfWidth = labelPaint.measureText(text) / 2f
+                // Los de los extremos se desplazan hacia dentro para que no se corten
+                val centerX = x.coerceIn(halfWidth, maxOf(halfWidth, size.width - halfWidth))
+                if (centerX - halfWidth >= lastLabelEnd + labelGap) {
+                    canvas.drawText(text, centerX, yAxis + 12.dp.toPx(), labelPaint)
+                    lastLabelEnd = centerX + halfWidth
+                }
             }
+
+            // Fechas: la más antigua a la izquierda y la más reciente a la derecha
+            val dateY = yAxis + 25.dp.toPx()
+            labelPaint.textAlign = android.graphics.Paint.Align.LEFT
+            canvas.drawText(processedData.first().label, labelMargin, dateY, labelPaint)
+            labelPaint.textAlign = android.graphics.Paint.Align.RIGHT
+            canvas.drawText(processedData.last().label, size.width - labelMargin, dateY, labelPaint)
         }
     }
 }
+
+/** 22.5 → "22.5", 20.0 → "20" */
+private fun formatChartValue(value: Float): String {
+    val rounded = (value * 10).roundToInt()
+    return if (rounded % 10 == 0) (rounded / 10).toString() else (rounded / 10f).toString()
+}
+
 @Preview(showBackground = true)
 @Composable
 fun LineChartViewPreview() {

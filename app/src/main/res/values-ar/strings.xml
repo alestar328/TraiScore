@@ -127,6 +127,8 @@
     <string name="new_session_placeholder">تمارين شاملة</string>
     <string name="new_session_confirm">تأكيد الإنشاء</string>
     <string name="new_session_cancel">إلغاء</string>
+    <string name="new_session_choose_image">اختر صورة</string>
+    <string name="new_session_default_image">دمبل (افتراضي)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">التمارين</string>

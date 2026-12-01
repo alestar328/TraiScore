@@ -106,6 +106,7 @@ suspend fun migrarDesdeRoomAFirestore(
                 "sessionId" to s.sessionId,
                 "name" to s.name,
                 "color" to s.color,
+                "imageCategory" to s.imageCategory,
                 "userId" to targetUid,
                 "createdAt" to s.createdAt,
                 "endedAt" to s.endedAt,

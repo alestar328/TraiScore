@@ -33,7 +33,7 @@ import androidx.room.Room
         RoutineHistoryEntity::class,
         BodyStatsEntity::class
                ],
-    version = 8,
+    version = 9,
     exportSchema = false // Cambia según tus necesidades
 
 )
@@ -96,6 +96,13 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_body_stats_userId ON body_stats(userId)")
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_body_stats_createdAt ON body_stats(createdAt)")
                 database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_body_stats_firebaseId ON body_stats(firebaseId)")
+            }
+        }
+
+        // Imagen (categoría) elegida al crear la sesión
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE sessions ADD COLUMN imageCategory TEXT")
             }
         }
     }

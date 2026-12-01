@@ -134,6 +134,8 @@
     <string name="new_session_placeholder">Fullbody</string>
     <string name="new_session_confirm">Confirmar creación</string>
     <string name="new_session_cancel">Cancelar</string>
+    <string name="new_session_choose_image">Elige una imagen</string>
+    <string name="new_session_default_image">Pesa (por defecto)</string>
 
     <!--QuickStats-->
     <string name="quickstats_exer">Ejercicios</string>

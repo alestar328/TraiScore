@@ -1,6 +1,8 @@
 package com.develop.traiscore.domain.model
 
 import com.develop.traiscore.data.local.entity.WorkoutEntry
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -39,12 +41,10 @@ object ExerciseProgressCalculator {
      * - Eficiencia técnica (RIR óptimo) (10%)
      */
     fun calculateProgressScore(
-        allEntries: List<WorkoutEntry>,
-        exerciseName: String
+        exerciseName: String,
+        exerciseEntries: List<WorkoutEntry>
     ): ExerciseProgressData {
-        val entries = allEntries
-            .filter { it.title == exerciseName }
-            .sortedBy { it.timestamp }
+        val entries = exerciseEntries.sortedBy { it.timestamp }
 
         if (entries.isEmpty()) return createEmptyProgressData(exerciseName)
 
@@ -54,7 +54,8 @@ object ExerciseProgressCalculator {
         val maxWeight = entries.maxOfOrNull { it.weight } ?: 0f
         val maxReps = entries.maxOfOrNull { it.reps } ?: 0
         val workoutCount = entries.size
-        val avgRIR = entries.mapNotNull { it.rir }.average().toFloat()
+        val avgRIR = entries.mapNotNull { it.rir }
+            .let { if (it.isEmpty()) 0f else it.average().toFloat() }
 
         val volumeScore = calculateVolumeScore(normalizedVolume)
         val strengthScore = calculateStrengthScore(entries)
@@ -124,10 +125,14 @@ object ExerciseProgressCalculator {
 
     /** 🔹 Consistencia = regularidad temporal y frecuencia semanal */
     private fun calculateConsistencyScore(entries: List<WorkoutEntry>): Float {
-        if (entries.size < 2) return 0f
+        // Días distintos: contar cada serie daba huecos de minutos y una consistencia irreal
+        val zone = ZoneId.systemDefault()
+        val days = entries
+            .map { Instant.ofEpochMilli(it.timestamp.time).atZone(zone).toLocalDate().toEpochDay() }
+            .distinct()
+        if (days.size < 2) return 0f
 
-        val timestamps = entries.map { it.timestamp.time }
-        val gaps = timestamps.zipWithNext { a, b -> (b - a) / (1000 * 60 * 60 * 24).toFloat() }
+        val gaps = days.zipWithNext { a, b -> (b - a).toFloat() }
         val avgGap = gaps.average().toFloat()
         val stdGap = gaps.standardDeviation()
 
@@ -156,10 +161,11 @@ object ExerciseProgressCalculator {
 
     /** 🔹 RIR óptimo: 1–3 ideal */
     private fun calculateEfficiencyScore(avgRIR: Float): Float = when {
-        avgRIR in 1f..3f -> 100f
+        // Tramos continuos: las medias con decimales (p. ej. 3,5) no caen en "else"
         avgRIR < 1f -> 80f
-        avgRIR in 4f..5f -> 70f
-        avgRIR in 6f..8f -> 50f
+        avgRIR <= 3f -> 100f
+        avgRIR <= 5f -> 70f
+        avgRIR <= 8f -> 50f
         else -> 30f
     }
 
