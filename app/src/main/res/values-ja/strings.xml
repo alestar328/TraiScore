@@ -180,4 +180,17 @@
     <string name="measures_since">以来</string>
     <string name="measures_total_measure">総記録</string>
     <string name="stats_by_rir">RIRによる：</string>
+    <string name="stats_strength">推定筋力（1RM）</string>
+    <string name="stats_weight_range">重量の範囲</string>
+    <string name="stats_max">最大</string>
+    <string name="stats_min">最小</string>
+    <string name="stats_best_set">ベストセット</string>
+    <string name="stats_sessions">セッション数</string>
+    <string name="stats_avg_rir">平均RIR</string>
+    <string name="stats_need_data">データがまだ足りません</string>
+    <string name="stats_point_week">各点は1週間です。</string>
+    <string name="stats_point_two_weeks">各点は2週間です。</string>
+    <string name="stats_tap_point">グラフをタップするとセットを確認できます。</string>
+    <string name="stats_no_strength">1RMを正確に推定できません。RIRを含めて12回以下のセットが必要です。</string>
+    <string name="stats_no_period_data">この期間の記録はありません。</string>
 </resources>

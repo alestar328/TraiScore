@@ -193,5 +193,18 @@
     <string name="measures_since">Seit</string>
     <string name="measures_total_measure">Gesamtanzahl</string>
     <string name="stats_by_rir">Von RIR:</string>
+    <string name="stats_strength">Geschätzte Kraft (1RM)</string>
+    <string name="stats_weight_range">Gewichtsbereich</string>
+    <string name="stats_max">Maximum</string>
+    <string name="stats_min">Minimum</string>
+    <string name="stats_best_set">Bester Satz</string>
+    <string name="stats_sessions">Einheiten</string>
+    <string name="stats_avg_rir">Ø RIR</string>
+    <string name="stats_need_data">Noch nicht genug Daten</string>
+    <string name="stats_point_week">Jeder Punkt steht für 1 Woche.</string>
+    <string name="stats_point_two_weeks">Jeder Punkt steht für 2 Wochen.</string>
+    <string name="stats_tap_point">Tippe auf das Diagramm, um die Sätze zu sehen.</string>
+    <string name="stats_no_strength">Das 1RM lässt sich nicht zuverlässig schätzen. Nötig sind Sätze mit bis zu 12 Wiederholungen einschließlich RIR.</string>
+    <string name="stats_no_period_data">Keine Einträge in diesem Zeitraum.</string>
 
 </resources>

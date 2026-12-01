@@ -180,4 +180,17 @@
     <string name="measures_since">منذ</string>
     <string name="measures_total_measure">إجمالي السجلات</string>
     <string name="stats_by_rir">بواسطة RIR:</string>
+    <string name="stats_strength">القوة التقديرية (1RM)</string>
+    <string name="stats_weight_range">نطاق الأوزان</string>
+    <string name="stats_max">الأقصى</string>
+    <string name="stats_min">الأدنى</string>
+    <string name="stats_best_set">أفضل مجموعة</string>
+    <string name="stats_sessions">الجلسات</string>
+    <string name="stats_avg_rir">متوسط RIR</string>
+    <string name="stats_need_data">لا توجد بيانات كافية بعد</string>
+    <string name="stats_point_week">كل نقطة تمثل أسبوعًا واحدًا.</string>
+    <string name="stats_point_two_weeks">كل نقطة تمثل أسبوعين.</string>
+    <string name="stats_tap_point">اضغط على الرسم البياني لعرض المجموعات.</string>
+    <string name="stats_no_strength">لا يمكن تقدير 1RM بدقة. يلزم وجود مجموعات لا تتجاوز 12 تكرارًا مع احتساب RIR.</string>
+    <string name="stats_no_period_data">لا توجد سجلات في هذه الفترة.</string>
 </resources>

@@ -181,4 +181,17 @@
     <string name="measures_total_measure">Total Records</string>
 
     <string name="stats_by_rir">By RIR:</string>
+    <string name="stats_strength">Estimated strength (1RM)</string>
+    <string name="stats_weight_range">Weight range</string>
+    <string name="stats_max">Maximum</string>
+    <string name="stats_min">Minimum</string>
+    <string name="stats_best_set">Best set</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_avg_rir">Average RIR</string>
+    <string name="stats_need_data">Not enough data yet</string>
+    <string name="stats_point_week">Each point is 1 week.</string>
+    <string name="stats_point_two_weeks">Each point is 2 weeks.</string>
+    <string name="stats_tap_point">Tap the chart to see the sets.</string>
+    <string name="stats_no_strength">A reliable 1RM can\'t be estimated. It needs sets of up to 12 reps, including RIR.</string>
+    <string name="stats_no_period_data">No records in this period.</string>
 </resources>

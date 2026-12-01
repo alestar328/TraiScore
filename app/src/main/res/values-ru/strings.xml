@@ -181,4 +181,17 @@
     <string name="measures_total_measure">Всего записей</string>
 
     <string name="stats_by_rir">По данным RIR:</string>
+    <string name="stats_strength">Расчётная сила (1ПМ)</string>
+    <string name="stats_weight_range">Диапазон весов</string>
+    <string name="stats_max">Максимум</string>
+    <string name="stats_min">Минимум</string>
+    <string name="stats_best_set">Лучший подход</string>
+    <string name="stats_sessions">Тренировки</string>
+    <string name="stats_avg_rir">Средний RIR</string>
+    <string name="stats_need_data">Пока мало данных</string>
+    <string name="stats_point_week">Каждая точка — 1 неделя.</string>
+    <string name="stats_point_two_weeks">Каждая точка — 2 недели.</string>
+    <string name="stats_tap_point">Нажми на график, чтобы увидеть подходы.</string>
+    <string name="stats_no_strength">Невозможно надёжно рассчитать 1ПМ. Нужны подходы до 12 повторений с учётом RIR.</string>
+    <string name="stats_no_period_data">За этот период нет записей.</string>
 </resources>

@@ -178,7 +178,7 @@ fun LineChartView(
 }
 
 /** 22.5 → "22.5", 20.0 → "20" */
-private fun formatChartValue(value: Float): String {
+internal fun formatChartValue(value: Float): String {
     val rounded = (value * 10).roundToInt()
     return if (rounded % 10 == 0) (rounded / 10).toString() else (rounded / 10f).toString()
 }

@@ -14,12 +14,14 @@ data class ExerciseChartData(
     val reps: List<Pair<String, Float>> = emptyList(),
     val rir: List<Pair<String, Float>> = emptyList(),
     /** Todos los registros del rango, en orden cronológico */
-    val entriesInRange: List<WorkoutEntry> = emptyList()
+    val entriesInRange: List<WorkoutEntry> = emptyList(),
+    /** Solo en 2 y 6 meses, en lugar de las series de arriba */
+    val progress: PeriodProgress? = null
 )
 
 object ExerciseChartBuilder {
 
-    /** Máximo de puntos legibles en 2 semanas, 1 mes y 6 meses */
+    /** Máximo de puntos legibles en 2 semanas y 1 mes */
     const val MAX_POINTS = 20
 
     private class Point(val entry: WorkoutEntry, val rir: Float)
@@ -31,9 +33,15 @@ object ExerciseChartBuilder {
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault()
     ): ExerciseChartData {
-        val cutoff = now.atZone(zone).minusDays(range.days.toLong()).toInstant().toEpochMilli()
+        val rangeStart = now.atZone(zone).minusDays(range.days.toLong())
+        // En 2 y 6 meses se empieza en un tramo completo: si no, el primer punto
+        // podría abarcar un solo día y falsear la comparación del resumen
+        val from = range.weeksPerPoint
+            ?.let { PeriodProgressBuilder.periodStart(rangeStart.toLocalDate(), it).atStartOfDay(zone) }
+            ?: rangeStart
+        val cutoff = from.toInstant().toEpochMilli()
         val sorted = entries
-            .filter { it.timestamp.time > cutoff }
+            .filter { it.timestamp.time >= cutoff }
             .sortedBy { it.timestamp.time }
         if (sorted.isEmpty()) return ExerciseChartData()
 
@@ -47,24 +55,24 @@ object ExerciseChartBuilder {
             TimeRange.TWO_WEEKS, TimeRange.ONE_MONTH ->
                 coverWholeRange(sorted.map { listOf(it) }).map(::heaviest)
 
-            // Máximo y mínimo de cada día, en el orden en que se hicieron
-            TimeRange.TWO_MONTHS ->
-                sorted.groupBy(::dateOf).values.flatMap(::heaviestAndLightest)
-
-            // Mejor registro de cada día
-            TimeRange.SIX_MONTHS ->
-                coverWholeRange(sorted.groupBy(::dateOf).values.toList()).map(::heaviest)
+            // Progreso por tramos de 1 o 2 semanas
+            TimeRange.TWO_MONTHS, TimeRange.SIX_MONTHS -> return ExerciseChartData(
+                entriesInRange = sorted,
+                progress = PeriodProgressBuilder.build(
+                    entries = sorted,
+                    from = from.toLocalDate(),
+                    today = now.atZone(zone).toLocalDate(),
+                    weeksPerPoint = range.weeksPerPoint ?: 1,
+                    zone = zone
+                )
+            )
 
             // Mejor registro de cada mes
             TimeRange.ONE_YEAR ->
                 sorted.groupBy { YearMonth.from(dateOf(it)) }.values.map(::heaviest)
         }
 
-        val pattern = when (range) {
-            TimeRange.ONE_YEAR -> "MMM/yy"
-            TimeRange.SIX_MONTHS -> "dd/MM/yy"
-            else -> "dd/MM"
-        }
+        val pattern = if (range == TimeRange.ONE_YEAR) "MMM/yy" else "dd/MM"
         val formatter = DateTimeFormatter.ofPattern(pattern, locale)
         val labels = points.map { dateOf(it.entry).format(formatter) }
 
@@ -90,18 +98,6 @@ object ExerciseChartBuilder {
 
     private fun heaviest(group: List<WorkoutEntry>) =
         Point(group.maxBy { it.weight }, averageRir(group))
-
-    private fun heaviestAndLightest(group: List<WorkoutEntry>): List<Point> {
-        val max = group.maxBy { it.weight }
-        val min = group.minBy { it.weight }
-        val rir = averageRir(group)
-        val selected = if (max.weight == min.weight) {
-            listOf(max)
-        } else {
-            listOf(max, min).sortedBy { it.timestamp.time }
-        }
-        return selected.map { Point(it, rir) }
-    }
 
     private fun averageRir(group: List<WorkoutEntry>): Float {
         val values = group.mapNotNull { it.rir }

@@ -104,6 +104,19 @@
     <string name="stats_by_weight">Por peso:</string>
     <string name="stats_by_reps">Por repeticiones:</string>
     <string name="stats_by_rir">Por RIR:</string>
+    <string name="stats_strength">Fuerza estimada (1RM)</string>
+    <string name="stats_weight_range">Rango de pesos</string>
+    <string name="stats_max">Máximo</string>
+    <string name="stats_min">Mínimo</string>
+    <string name="stats_best_set">Mejor serie</string>
+    <string name="stats_sessions">Sesiones</string>
+    <string name="stats_avg_rir">RIR medio</string>
+    <string name="stats_need_data">Aún faltan datos</string>
+    <string name="stats_point_week">Cada punto es 1 semana.</string>
+    <string name="stats_point_two_weeks">Cada punto son 2 semanas.</string>
+    <string name="stats_tap_point">Toca la gráfica para ver las series.</string>
+    <string name="stats_no_strength">No se puede estimar el 1RM con fiabilidad. Hacen falta series de hasta 12 repeticiones, contando el RIR.</string>
+    <string name="stats_no_period_data">No hay registros en este periodo.</string>
     <string name="stats_top_5_exer">Top 5 ejercicios - Progreso</string>
 
     <string name="stats_top_3_exer">Top 3 ejercicios</string>

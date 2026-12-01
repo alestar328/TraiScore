@@ -13,6 +13,9 @@ import com.develop.traiscore.data.repository.WorkoutRepository
 import com.develop.traiscore.domain.model.ExerciseChartBuilder
 import com.develop.traiscore.domain.model.ExerciseChartData
 import com.develop.traiscore.domain.model.ExerciseProgressCalculator
+import com.develop.traiscore.domain.model.OneRepMax
+import com.develop.traiscore.domain.model.PeriodProgress
+import com.develop.traiscore.domain.model.PeriodProgressBuilder
 import com.develop.traiscore.domain.model.RadarChartData
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -110,6 +113,13 @@ class StatScreenViewModel @Inject constructor(
 
     private val _bestWeight = MutableStateFlow(0f)
     val bestWeight: StateFlow<Float> = _bestWeight
+
+    /** Serie con más peso del periodo (se muestra cuando no se puede estimar el 1RM) */
+    private val _heaviestSet = MutableStateFlow<WorkoutEntry?>(null)
+    val heaviestSet: StateFlow<WorkoutEntry?> = _heaviestSet
+
+    private val _periodProgress = MutableStateFlow<PeriodProgress?>(null)
+    val periodProgress: StateFlow<PeriodProgress?> = _periodProgress
 
     private val _percentOfRm = MutableStateFlow(0f)
     val percentOfRm: StateFlow<Float> = _percentOfRm
@@ -403,35 +413,15 @@ class StatScreenViewModel @Inject constructor(
         _weightProgress.value = chart.weight
         _repsProgress.value = chart.reps
         _rirProgress.value = chart.rir
+        _periodProgress.value = chart.progress
 
         val sorted = chart.entriesInRange
         val allRir = sorted.mapNotNull { it.rir }
 
         // Calcular datos circulares (máximos y promedio)
-        val oneRm = sorted.maxOfOrNull { entry ->
-
-            val weight = entry.weight
-            val reps = entry.reps
-            val rir = entry.rir ?: 0
-
-            // === Fórmulas clásicas ===
-            val epley = weight * (1 + reps / 30f)
-            val brzycki = if (reps < 36) weight * (36f / (37f - reps)) else epley
-
-            val rmRaw = (epley + brzycki) / 2f
-
-            // === Ajuste por RIR ===
-            val rirFactor = when (rir) {
-                0 -> 1.00f  // fallo
-                1 -> 0.97f
-                2 -> 0.94f
-                3 -> 0.92f
-                else -> 0.90f // lejos del fallo
-            }
-
-            rmRaw * rirFactor
-
-        } ?: 0f
+        val oneRm = OneRepMax.best(sorted)?.value ?: 0f
+        _heaviestSet.value =
+            if (sorted.isEmpty()) null else PeriodProgressBuilder.heaviest(sorted)
 
         val bestWeightValue = sorted.maxOfOrNull { it.weight } ?: 0f
         _bestWeight.value = bestWeightValue

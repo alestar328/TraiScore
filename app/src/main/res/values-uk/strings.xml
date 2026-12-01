@@ -182,4 +182,17 @@
 
 
     <string name="stats_by_rir">За даними RIR:</string>
+    <string name="stats_strength">Розрахункова сила (1ПМ)</string>
+    <string name="stats_weight_range">Діапазон ваг</string>
+    <string name="stats_max">Максимум</string>
+    <string name="stats_min">Мінімум</string>
+    <string name="stats_best_set">Найкращий підхід</string>
+    <string name="stats_sessions">Тренування</string>
+    <string name="stats_avg_rir">Середній RIR</string>
+    <string name="stats_need_data">Поки що замало даних</string>
+    <string name="stats_point_week">Кожна точка — 1 тиждень.</string>
+    <string name="stats_point_two_weeks">Кожна точка — 2 тижні.</string>
+    <string name="stats_tap_point">Торкнися графіка, щоб побачити підходи.</string>
+    <string name="stats_no_strength">Неможливо надійно розрахувати 1ПМ. Потрібні підходи до 12 повторень з урахуванням RIR.</string>
+    <string name="stats_no_period_data">За цей період немає записів.</string>
 </resources>

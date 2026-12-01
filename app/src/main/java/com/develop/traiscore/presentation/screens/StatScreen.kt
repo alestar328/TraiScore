@@ -61,8 +61,10 @@ import com.develop.traiscore.presentation.components.ChronoScreen
 import com.develop.traiscore.presentation.components.CircularProgressView
 import com.develop.traiscore.presentation.components.FilterableDropdown
 import com.develop.traiscore.presentation.components.LineChartView
+import com.develop.traiscore.presentation.components.PeriodProgressSection
 import com.develop.traiscore.presentation.components.PeriodicityBar
 import com.develop.traiscore.presentation.components.ToggleButtonRowStats
+import com.develop.traiscore.presentation.components.formatChartValue
 import com.develop.traiscore.presentation.navigation.NavigationRoutes
 import com.develop.traiscore.presentation.theme.TraiScoreTheme
 import com.develop.traiscore.presentation.theme.traiBlue
@@ -98,6 +100,8 @@ fun StatScreen(
     val weightByReps = weightData
     val bestWeight by viewModel.bestWeight.collectAsState()
     val percentOfRm by viewModel.percentOfRm.collectAsState()
+    val heaviestSet by viewModel.heaviestSet.collectAsState()
+    val periodProgress by viewModel.periodProgress.collectAsState()
     var bodyMeasurementData by remember { mutableStateOf<BodyMeasurementProgressData?>(null) }
     var availableBodyMetrics by remember { mutableStateOf<List<BodyMeasurementType>>(emptyList()) }
     var selectedBodyMetric by remember { mutableStateOf<BodyMeasurementType?>(null) }
@@ -291,7 +295,7 @@ fun StatScreen(
                                             modifier = Modifier.padding(8.dp)
                                         ) {
                                             Text(
-                                                text = "1RM: ${"%.1f".format(oneRepMax)}",
+                                                text = if (oneRepMax > 0f) "1RM: ${"%.1f".format(oneRepMax)}" else "1RM: —",
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 color = traiBlue
                                             )
@@ -300,7 +304,14 @@ fun StatScreen(
                                             CircularProgressView(
                                                 progress = (oneRepMax / 150).toFloat()
                                                     .coerceIn(0f, 1f),
-                                                maxLabel = "${"%.1f".format(oneRepMax)} Kg",
+                                                maxLabel = if (oneRepMax > 0f) {
+                                                    "${"%.1f".format(oneRepMax)} Kg"
+                                                } else {
+                                                    // Sin 1RM fiable: mejor peso y sus repeticiones
+                                                    heaviestSet?.let {
+                                                        "${formatChartValue(it.weight)} × ${it.reps}"
+                                                    } ?: "—"
+                                                },
                                                 modifier = Modifier.size(80.dp),
                                                 strokeColor = Color.Cyan,
                                                 backgroundColor = traiOrange
@@ -323,7 +334,7 @@ fun StatScreen(
                                                     }
 
                                                     // El resto del texto hereda el estilo del componente Text (bodyLarge)
-                                                    append(": ${(percentOfRm * 100).toInt()}% ")
+                                                    append(if (percentOfRm > 0f) ": ${(percentOfRm * 100).toInt()}% " else ": — ")
                                                 },
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 color = traiBlue// Usa tu color 'traiBlue' real aquí
@@ -368,62 +379,69 @@ fun StatScreen(
                                         modifier = Modifier.padding(vertical = 4.dp)
                                     )
 
-                                    // Gráfica Por peso
-                                    Column {
-                                        Text(
-                                            text = stringResource(id = R.string.stats_by_weight),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            modifier = Modifier.padding(bottom = 8.dp)
+                                    val weeksPerPoint = selectedTimeRange.weeksPerPoint
+                                    if (weeksPerPoint != null) {
+                                        PeriodProgressSection(
+                                            progress = periodProgress,
+                                            weeksPerPoint = weeksPerPoint
                                         )
-                                        LineChartView(
-                                            dataPoints = weightByReps,
-                                            lineColor = Color.Cyan,
-                                            backgroundChartColor = Color.DarkGray,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(120.dp)
-                                                .padding(horizontal = 0.dp)
-                                        )
-                                    }
+                                    } else {
+                                        // Gráfica Por peso
+                                        Column {
+                                            Text(
+                                                text = stringResource(id = R.string.stats_by_weight),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                                modifier = Modifier.padding(bottom = 8.dp)
+                                            )
+                                            LineChartView(
+                                                dataPoints = weightByReps,
+                                                lineColor = Color.Cyan,
+                                                backgroundChartColor = Color.DarkGray,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(120.dp)
+                                                    .padding(horizontal = 0.dp)
+                                            )
+                                        }
 
-                                    // Gráfica Por repeticiones
-                                    Column {
-                                        Text(
-                                            text = stringResource(id = R.string.stats_by_reps),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            modifier = Modifier.padding(bottom = 8.dp)
-                                        )
-                                        LineChartView(
-                                            dataPoints = repsData,
-                                            lineColor = Color.Cyan,
-                                            backgroundChartColor = Color.DarkGray,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(120.dp)
-                                                .padding(horizontal = 0.dp)
-                                        )
+                                        // Gráfica Por repeticiones
+                                        Column {
+                                            Text(
+                                                text = stringResource(id = R.string.stats_by_reps),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                                modifier = Modifier.padding(bottom = 8.dp)
+                                            )
+                                            LineChartView(
+                                                dataPoints = repsData,
+                                                lineColor = Color.Cyan,
+                                                backgroundChartColor = Color.DarkGray,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(120.dp)
+                                                    .padding(horizontal = 0.dp)
+                                            )
+                                        }
+                                        // Gráfica Por RIR
+                                        Column {
+                                            Text(
+                                                text = stringResource(id = R.string.stats_by_rir),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                                modifier = Modifier.padding(bottom = 8.dp)
+                                            )
+                                            LineChartView(
+                                                dataPoints = rirData,
+                                                lineColor = Color.Cyan,
+                                                backgroundChartColor = Color.DarkGray,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(120.dp)
+                                                    .padding(horizontal = 0.dp)
+                                            )
+                                        }
                                     }
-                                    // Gráfica Por RIR
-                                    Column {
-                                        Text(
-                                            text = stringResource(id = R.string.stats_by_rir),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            modifier = Modifier.padding(bottom = 8.dp)
-                                        )
-                                        LineChartView(
-                                            dataPoints = rirData,
-                                            lineColor = Color.Cyan,
-                                            backgroundChartColor = Color.DarkGray,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(120.dp)
-                                                .padding(horizontal = 0.dp)
-                                        )
-                                    }
-
                                 }
                             }
                         }

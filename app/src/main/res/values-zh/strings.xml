@@ -181,4 +181,17 @@
     <string name="measures_total_measure">总记录</string>
 
     <string name="stats_by_rir">RIR 報導：</string>
+    <string name="stats_strength">預估力量（1RM）</string>
+    <string name="stats_weight_range">重量範圍</string>
+    <string name="stats_max">最大</string>
+    <string name="stats_min">最小</string>
+    <string name="stats_best_set">最佳組</string>
+    <string name="stats_sessions">訓練次數</string>
+    <string name="stats_avg_rir">平均 RIR</string>
+    <string name="stats_need_data">資料尚不足</string>
+    <string name="stats_point_week">每個點代表 1 週。</string>
+    <string name="stats_point_two_weeks">每個點代表 2 週。</string>
+    <string name="stats_tap_point">點選圖表即可查看各組。</string>
+    <string name="stats_no_strength">無法可靠估算 1RM。需要含 RIR 在內不超過 12 次的組。</string>
+    <string name="stats_no_period_data">此期間沒有紀錄。</string>
 </resources>

@@ -180,4 +180,17 @@
     <string name="measures_since">Desde</string>
     <string name="measures_total_measure">Total de registros</string>
     <string name="stats_by_rir">Por RIR:</string>
+    <string name="stats_strength">Força estimada (1RM)</string>
+    <string name="stats_weight_range">Faixa de pesos</string>
+    <string name="stats_max">Máximo</string>
+    <string name="stats_min">Mínimo</string>
+    <string name="stats_best_set">Melhor série</string>
+    <string name="stats_sessions">Sessões</string>
+    <string name="stats_avg_rir">RIR médio</string>
+    <string name="stats_need_data">Ainda faltam dados</string>
+    <string name="stats_point_week">Cada ponto é 1 semana.</string>
+    <string name="stats_point_two_weeks">Cada ponto são 2 semanas.</string>
+    <string name="stats_tap_point">Toque no gráfico para ver as séries.</string>
+    <string name="stats_no_strength">Não é possível estimar o 1RM com confiança. São necessárias séries de até 12 repetições, incluindo o RIR.</string>
+    <string name="stats_no_period_data">Não há registros neste período.</string>
 </resources>
